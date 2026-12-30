@@ -19,21 +19,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: list available xcode installs (diagnostic)
+      - name: pin xcode (SDK matching the kernel struct offsets this repo expects)
+        # xcode-version: latest-stable silently floats to whatever Xcode Apple
+        # ships next, and its newer iPhoneOS SDK changed struct vm_statistics64
+        # (HOST_VM_INFO64_COUNT went from 104 to 62), breaking the hardcoded
+        # _Static_assert in terminus_bulk.m. Pin to the oldest Xcode this
+        # runner image has, to get back the SDK layout the kernel-exploit code
+        # was written against.
         run: |
-          ls -1 /Applications | grep -i Xcode || true
-          for app in /Applications/Xcode*.app; do
-            v="$app/Contents/Developer/usr/bin/xcodebuild"
-            if [ -x "$v" ]; then
-              echo "== $app =="
-              "$v" -version
-            fi
-          done
-
-      - name: setup xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
+          sudo xcode-select -s /Applications/Xcode_26.0.app
+          xcodebuild -version
 
       - name: show xcode version
         run: xcodebuild -version
