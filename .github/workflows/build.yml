@@ -19,6 +19,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: list available xcode installs (diagnostic)
+        run: |
+          ls -1 /Applications | grep -i Xcode || true
+          for app in /Applications/Xcode*.app; do
+            v="$app/Contents/Developer/usr/bin/xcodebuild"
+            if [ -x "$v" ]; then
+              echo "== $app =="
+              "$v" -version
+            fi
+          done
+
       - name: setup xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
