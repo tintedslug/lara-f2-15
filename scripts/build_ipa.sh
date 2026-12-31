@@ -18,6 +18,7 @@ xcodebuild \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
   CODE_SIGN_ENTITLEMENTS="Config/lara.entitlements" \
+  ENABLE_ON_DEMAND_RESOURCES=NO \
   archive \
   -archivePath "$PWD/build/lara.xcarchive" 2>&1 | tee "$PWD/build/xcodebuild-raw.log" | xcpretty
 build_status=${PIPESTATUS[0]}
