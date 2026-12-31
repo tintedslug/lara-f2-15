@@ -19,6 +19,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: probe HOST_VM_INFO64_COUNT across every installed Xcode SDK (diagnostic)
+        run: |
+          cat > /tmp/structcheck.c <<'EOF'
+          #include <mach/host_info.h>
+          _Static_assert(HOST_VM_INFO64_COUNT == 999999, "probe");
+          EOF
+          for app in /Applications/Xcode_*.app; do
+            clang="$app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang"
+            sdk="$app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
+            if [ ! -x "$clang" ] || [ ! -d "$sdk" ]; then
+              echo "$app => (no clang/sdk found)"
+              continue
+            fi
+            out=$("$clang" -x c -target arm64e-apple-ios16.0 -isysroot "$sdk" -c /tmp/structcheck.c -o /dev/null 2>&1 | grep "expression evaluates to" || echo "no mismatch (assert didn't fire as expected)")
+            echo "$app => $out"
+          done
+
       - name: pin xcode (SDK matching the kernel struct offsets this repo expects)
         # xcode-version: latest-stable silently floats to whatever Xcode Apple
         # ships next, and its newer iPhoneOS SDK changed struct vm_statistics64
